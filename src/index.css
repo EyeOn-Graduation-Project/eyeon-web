@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Tajawal", sans-serif;
+
+  --color-primary: #17324D;
+  --color-secondary: #05A0AB;
+  --color-page: #F4F7F8;
+  --color-gray-light: #C2C2C2;
+}
+
+body {
+  background-color: var(--color-page);
+  color: var(--color-primary);
+}
