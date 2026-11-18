@@ -7,6 +7,11 @@
   --color-secondary: #05A0AB;
   --color-page: #F4F7F8;
   --color-gray-light: #C2C2C2;
+  --color-secondary-light: #F5FFFF;
+  --color-hero-overlay: #11283F;
+  --color-gray: #808080;
+  --text-h3: 29px;
+  --text-h3--line-height: 1;
 }
 
 body {

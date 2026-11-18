@@ -1,10 +1,16 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import LoginPage from './pages/LoginPage'
+import OverviewPage from './pages/OverviewPage'
+
 function App() {
   return (
-    <div className="flex min-h-screen items-center justify-center">
-      <button className="rounded-lg bg-primary px-6 py-2.5 font-bold text-white">
-        دخول إلى لوحة الإدارة
-      </button>
-    </div>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Navigate to="/login" replace />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/overview" element={<OverviewPage />} />
+      </Routes>
+    </BrowserRouter>
   )
 }
 
