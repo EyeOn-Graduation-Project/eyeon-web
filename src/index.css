@@ -12,6 +12,24 @@
   --color-gray: #808080;
   --text-h3: 29px;
   --text-h3--line-height: 1;
+
+  --color-accent: #DF8E18;
+  --color-accent-light: #FDF7EF;
+  --color-prime-light: #EFF1F3;
+  --color-border-light: #D9D9D9;
+  --color-divider: #B3B3B3;
+
+  --text-h3: 24px;
+  --text-h3--line-height: 1.2;
+  --text-h4: 20px;
+  --text-h4--line-height: 1.2;
+  --text-button: 16px;
+  --text-button--line-height: 1.2;
+  --text-caption: 12px;
+  --text-caption--line-height: 1.2;
+
+  --radius-fig-s: 8px;
+  --radius-fig-m: 16px;
 }
 
 body {
