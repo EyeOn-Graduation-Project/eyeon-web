@@ -40,7 +40,7 @@ function LoginPage() {
     setIsSubmitting(true)
     try {
       await login({ username: username.trim(), password })
-      // TODO: حفظ الجلسة وحماية الصفحات بعد الاتفاق على الـ Authentication مع الباك
+     
       navigate('/overview', { replace: true })
     } catch (error) {
       setErrors({

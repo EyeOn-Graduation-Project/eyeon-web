@@ -24,7 +24,7 @@ function TextField({
   const message = error ?? hint
   const messageId = id ? `${id}-message` : undefined
 
-  // حالة واحدة بس تتطبق: خطأ، أو الوضع العادي
+
   const ringClass = hasError
     ? 'ring-red-600'
     : 'ring-transparent focus-within:ring-primary'
