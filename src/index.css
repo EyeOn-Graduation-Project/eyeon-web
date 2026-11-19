@@ -18,6 +18,10 @@
   --color-prime-light: #EFF1F3;
   --color-border-light: #D9D9D9;
   --color-divider: #B3B3B3;
+  --color-gray-dark: #3F4347;
+  --color-success: #16A34A;
+  --color-success-light: #EFF9F2;
+  --color-secondary-soft: #EEF8F9;
 
   --text-h3: 24px;
   --text-h3--line-height: 1.2;
@@ -30,6 +34,9 @@
 
   --radius-fig-s: 8px;
   --radius-fig-m: 16px;
+
+  --text-body-s: 14px;
+  --text-body-s--line-height: 1.2;
 }
 
 body {
