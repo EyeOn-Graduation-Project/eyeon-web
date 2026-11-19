@@ -5,3 +5,15 @@ export type OverviewStat = {
   value: number
   note: string
 }
+
+export type ReportSourceId = 'camera' | 'citizen'
+
+export type ReportSourceStat = {
+  id: ReportSourceId
+  count: number
+}
+
+export type ReportSourcesSummary = {
+  total: number
+  sources: ReportSourceStat[]
+}

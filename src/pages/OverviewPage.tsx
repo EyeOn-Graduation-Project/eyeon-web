@@ -1,9 +1,12 @@
 import StatCard from '../components/overview/StatCard'
 import { statCardsConfig } from '../config/statCards'
 import { useOverviewStats } from '../hooks/useOverviewStats'
+import ReportSourcesCard from '../components/overview/ReportSourcesCard'
+import { useReportSources } from '../hooks/useReportSources'
 
 function OverviewPage() {
   const stats = useOverviewStats()
+  const reportSources = useReportSources()
 
   return (
     <div className="flex max-w-[1062px] flex-col gap-6">
@@ -22,8 +25,15 @@ function OverviewPage() {
           )
         })}
       </section>
+ 
+      <section className="flex items-start gap-6">
 
-    </div>
+        <div className="min-w-0 flex-1" />
+          <ReportSourcesCard total={reportSources.total} sources={reportSources.sources} />
+        
+
+          </section>
+     </div>
   )
 }
 
