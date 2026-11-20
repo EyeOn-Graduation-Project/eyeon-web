@@ -1,0 +1,53 @@
+import EyeIcon from '../../assets/icons/eye.svg?react'
+import LocationIcon from '../../assets/icons/location.svg?react'
+import { reportSourcesConfig } from '../../config/reportSources'
+import { reportsTableGrid } from '../../config/reportsTable'
+import type { Report } from '../../types/report'
+import StatusBadge from '../ui/StatusBadge'
+
+type ReportRowProps = {
+  report: Report
+  onView?: (id: string) => void
+}
+
+function ReportRow({ report, onView }: ReportRowProps) {
+  const source = reportSourcesConfig[report.source]
+  const SourceIcon = source.icon
+
+  return (
+    <div className={`${reportsTableGrid} min-h-[76.6px] border-b-[0.6px] border-border-light py-5 transition-colors last:border-b-0 hover:bg-secondary-light`}>
+      <span className="text-button font-medium text-gray-dark">{report.id}</span>
+
+      <span className="text-button font-medium text-gray-dark">{report.incidentType}</span>
+
+      <div className="flex items-center gap-2">
+        <span className="flex size-6 shrink-0 items-center justify-center rounded-[4px] bg-prime-light text-primary">
+          <SourceIcon className="size-4" />
+        </span>
+        <span className="text-caption font-medium text-gray">{source.label}</span>
+      </div>
+
+      <div className="flex items-center gap-1">
+          <LocationIcon className="size-3.5 shrink-0 text-gray-dark" />
+          <p className="w-[114px] text-caption font-medium leading-4 text-gray">{report.location}</p>
+     </div>
+
+      <div>
+        <StatusBadge status={report.status} />
+      </div>
+
+      <div className="pl-6">
+      <button
+          type="button"
+          aria-label={`عرض تفاصيل البلاغ ${report.id}`}
+          onClick={() => onView?.(report.id)}
+          className="flex size-8 items-center justify-center rounded-[8px] border-[0.6px] border-border-light bg-white text-primary transition-colors hover:border-secondary hover:bg-secondary hover:text-white"
+      >
+        <EyeIcon className="size-4" />
+      </button>
+      </div>    
+    </div>
+  )
+}
+
+export default ReportRow

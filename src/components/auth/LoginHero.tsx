@@ -23,16 +23,16 @@ function LoginHero() {
           <p className="text-xs text-white/80">منظومة إدارة السلامة المرورية</p>
       </header>
 
-        <div className="flex max-w-xl flex-col gap-4">
-          <h2 className="text-4xl font-bold leading-tight">
-            <span className="block">قرار أسرع.</span>
-            <span className="block">طرق أكثر أمانًا.</span>
-          </h2>
-          <p className="text-base text-white/80">
-            منصة موحدة لمراجعة البلاغات الواردة من المواطنين وكاميرات المرور
-            الذكية، ودعم اتخاذ القرار بدقة وسرعة.
+        <div className="flex w-full max-w-[469px] flex-col gap-4">
+           <h2 className="flex w-[206px] flex-col gap-[7px] text-h3 font-bold text-white">
+           <span>قرار أسرع.</span>
+           <span>طرق أكثر أمانًا.</span>
+           </h2>
+
+          <p className="max-w-[469px] text-[18px] font-medium leading-6 text-gray-light">
+             منصة موحدة لمراجعة البلاغات الواردة من المواطنين وكاميرات المرور الذكية، ودعم اتخاذ القرار بدقة وسرعة.
           </p>
-        </div>
+      </div>
 
         <footer className="text-xs text-white/80">
           منظومة مخصصة للمستخدمين المصرح لهم فقط
