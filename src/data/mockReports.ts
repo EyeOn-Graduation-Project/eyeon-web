@@ -11,7 +11,7 @@ const templates: ReportTemplate[] = [
   { incidentType: 'مركبة متوقفة', source: 'citizen', location: 'محور المشير طنطاوي، القاهرة الجديدة', status: 'under_review', time: '11:15' },
 ]
 
-export const mockReports: Report[] = Array.from({ length: 24 }, (_, index) => {
+export const mockReports: Report[] = Array.from({ length: 30 }, (_, index) => {
   const { time, ...template } = templates[index % templates.length]
   return {
     id: `rep-${String(index + 1).padStart(3, '0')}`,

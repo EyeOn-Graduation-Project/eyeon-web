@@ -1,21 +1,25 @@
 import EyeIcon from '../../assets/icons/eye.svg?react'
 import LocationIcon from '../../assets/icons/location.svg?react'
 import { reportSourcesConfig } from '../../config/reportSources'
-import { reportsTableGrid } from '../../config/reportsTable'
+import { reportsTableGrid, incomingReportsGrid} from '../../config/reportsTable'
 import type { Report } from '../../types/report'
 import StatusBadge from '../ui/StatusBadge'
+import { formatReportDate, formatReportTime } from '../../utils/formatDateTime'
 
 type ReportRowProps = {
   report: Report
   onView?: (id: string) => void
+  showDate?: boolean
 }
 
-function ReportRow({ report, onView }: ReportRowProps) {
+function ReportRow({ report, onView, showDate = false }: ReportRowProps) {
   const source = reportSourcesConfig[report.source]
   const SourceIcon = source.icon
 
   return (
-    <div className={`${reportsTableGrid} min-h-[76.6px] border-b-[0.6px] border-border-light py-5 transition-colors last:border-b-0 hover:bg-secondary-light`}>
+    <div
+          className={`${showDate ? incomingReportsGrid : reportsTableGrid} min-h-[76.6px] border-b-[0.6px] border-border-light py-5 transition-colors last:border-b-0 hover:bg-secondary-light`}
+    >
       <span className="text-button font-medium text-gray-dark">{report.id}</span>
 
       <span className="text-button font-medium text-gray-dark">{report.incidentType}</span>
@@ -29,8 +33,15 @@ function ReportRow({ report, onView }: ReportRowProps) {
 
       <div className="flex items-center gap-1">
           <LocationIcon className="size-3.5 shrink-0 text-gray-dark" />
-          <p className="w-[114px] text-caption font-medium leading-4 text-gray">{report.location}</p>
+          <p className="min-w-0 flex-1 text-caption font-medium leading-4 text-gray">{report.location}</p>
      </div>
+
+     {showDate && (
+  <div className="text-caption font-medium leading-[18px] text-gray">
+    <p>{formatReportDate(report.createdAt)}</p>
+    <p>{formatReportTime(report.createdAt)}</p>
+  </div>
+     )}
 
       <div>
         <StatusBadge status={report.status} />
