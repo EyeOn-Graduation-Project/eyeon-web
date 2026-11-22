@@ -50,8 +50,8 @@ function ReportRow({ report, onView, showDate = false }: ReportRowProps) {
       {showDate && (
         <div className="text-caption font-medium leading-[18px] text-gray">
           <p>{formatReportDate(report.createdAt)}</p>
-          <p>{formatReportTime(report.createdAt)}</p>
-        </div>
+           <p dir="ltr" className="text-right">{formatReportTime(report.createdAt)}</p>
+       </div>
       )}
 
       <div>
