@@ -10,3 +10,11 @@ export type Report = {
   status: ReportStatus
   createdAt: string 
 }
+
+export type ReportFilters = {
+  search: string
+  source: ReportSourceId | 'all'
+  status: ReportStatus | 'all'
+  incidentType: string | 'all'
+}
+

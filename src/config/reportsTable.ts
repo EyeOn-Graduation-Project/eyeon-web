@@ -2,3 +2,11 @@ export const reportsTableColumns = ['رقم البلاغ', 'نوع الواقع�
 
 export const reportsTableGrid =
   'grid grid-cols-[68px_minmax(0,1fr)_142px_132px_136px_56px] items-center gap-4 pr-6'
+
+
+export const incomingReportsColumns = ['رقم البلاغ', 'نوع الواقعة', 'المصدر', 'الموقع', 'التاريخ والوقت', 'الحالة']
+export const incomingReportsGrid =
+  'grid grid-cols-[71px_182px_136px_160px_115px_136px_56px_minmax(0,1fr)] items-center gap-6 pr-6'
+
+export const reportsTableMinWidth = 'min-w-[760px]'
+export const incomingReportsMinWidth = 'min-w-[1024px]'
