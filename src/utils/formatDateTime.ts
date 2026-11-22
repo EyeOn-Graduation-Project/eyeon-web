@@ -12,3 +12,13 @@ const timeFormatter = new Intl.DateTimeFormat('en-US', {
 
 export const formatReportDate = (iso: string) => dateFormatter.format(new Date(iso))
 export const formatReportTime = (iso: string) => timeFormatter.format(new Date(iso))
+
+
+export function formatFullDate(date: Date): string {
+  return new Intl.DateTimeFormat('ar-EG-u-nu-latn', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(date)
+}
