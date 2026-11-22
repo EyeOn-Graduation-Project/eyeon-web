@@ -1,8 +1,8 @@
 import IncomingReportsCard from '../components/reports/IncomingReportsCard'
 import { useIncomingReports } from '../hooks/useIncomingReports'
 
-export default function IncomingReportsPage() {
-  const { reports, total, page, totalPages, setPage } = useIncomingReports()
+function IncomingReportsPage() {
+  const { reports, total, page, totalPages, filters, updateFilter, setPage } = useIncomingReports()
 
   return (
     <div className="max-w-[1062px]">
@@ -11,8 +11,12 @@ export default function IncomingReportsPage() {
         total={total}
         page={page}
         totalPages={totalPages}
+        filters={filters}
+        onFilterChange={updateFilter}
         onPageChange={setPage}
       />
     </div>
   )
 }
+
+export default IncomingReportsPage
