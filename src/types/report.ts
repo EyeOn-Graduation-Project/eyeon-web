@@ -17,3 +17,4 @@ export type ReportFilters = {
   status: ReportStatus | 'all'
   incidentType: string | 'all'
 }
+
