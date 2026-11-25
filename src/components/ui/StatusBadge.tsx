@@ -8,6 +8,8 @@ type StatusBadgeProps = {
 const toneStyles: Record<StatusTone, { badge: string; dot: string }> = {
   info: { badge: 'bg-secondary-soft text-secondary', dot: 'bg-secondary' },
   warning: { badge: 'bg-accent-light text-accent', dot: 'bg-accent' },
+  success: { badge: 'bg-success-light text-success-text', dot: 'bg-success-text' },
+  neutral: { badge: 'bg-prime-light text-gray', dot: 'bg-gray' },
 }
 
 function StatusBadge({ status }: StatusBadgeProps) {

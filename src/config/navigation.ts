@@ -19,6 +19,5 @@ export const navItems: NavItemConfig[] = [
 export const pageHeaders: Record<string, { title: string; subtitle: string }> = {
   '/overview': { title: 'نظرة عامة', subtitle: 'ملخص حالة البلاغات والأداء اليومي' },
   '/incoming-reports': { title: 'البلاغات الواردة', subtitle: 'مراجعة وفرز البلاغات الجديدة' },
-
-  '/reports-history': { title: 'سجل البلاغات', subtitle: 'أرشيف البلاغات السابقة' },
+'/reports-history': { title: 'سجل البلاغات', subtitle: 'البلاغات التي تمت مراجعتها سابقًا' },
 }
