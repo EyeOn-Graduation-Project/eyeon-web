@@ -3,9 +3,10 @@ import type { ButtonHTMLAttributes } from 'react'
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement>
 
 function Button({ className = '', children, type = 'button', ...props }: ButtonProps) {
-   return (
+  return (
     <button
-      className={`flex h-11 w-full items-center justify-center rounded-lg bg-primary px-6 py-2.5 font-bold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
+      type={type}
+      className={`flex h-11 w-full items-center justify-center gap-2.5 rounded-xl bg-primary px-6 py-2.5 text-button font-bold text-white transition-colors duration-200 hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-primary ${className}`}
       {...props}
     >
       {children}
