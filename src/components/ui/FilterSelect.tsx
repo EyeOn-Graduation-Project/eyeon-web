@@ -43,6 +43,12 @@ function FilterSelect<T extends string>({
     };
   }, []);
 
+  const textStyle = alwaysActive
+    ? "font-bold text-primary"
+    : isActive
+      ? "font-medium text-gray-dark"
+      : "font-medium text-gray";
+
   return (
     <div ref={ref} className={`relative ${className}`}>
       <button
@@ -50,12 +56,12 @@ function FilterSelect<T extends string>({
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className={`flex w-full items-center justify-between gap-2.5 rounded-[8px] border bg-white px-3 py-2 text-[14px] font-medium leading-[17px] transition-colors ${
+        className={`flex w-full items-center ${Icon ? "justify-start" : "justify-between"} gap-2.5 rounded-[8px] border bg-white px-3 py-2 text-[14px] leading-[17px] transition-colors ${
           open ? "border-primary" : "border-border-soft"
-        } ${isActive ? "text-gray-dark" : "text-gray"}`}
+        } ${textStyle}`}
       >
         {Icon && <Icon className="size-4 shrink-0" />}
-        <span className="truncate">{selected?.label}</span>
+        <span className="-my-1 truncate py-1">{selected?.label}</span>
         {!Icon && (
           <ArrowDownIcon
             className={`size-4 shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
