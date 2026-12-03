@@ -24,7 +24,7 @@ function ReportsFilters({ filters, onFilterChange }: ReportsFiltersProps) {
   ]
 
   return (
-    <div className="flex items-center gap-5">
+    <div className="flex shrink-0 items-center gap-5">
       <SearchField
         className="w-[225px]"
         value={filters.search}
@@ -32,19 +32,19 @@ function ReportsFilters({ filters, onFilterChange }: ReportsFiltersProps) {
         placeholder={searchPlaceholder}
       />
       <FilterSelect
-        className="w-[130px]"
+        className="min-w-[130px]"
         value={filters.source}
         options={sourceFilterOptions}
         onChange={(v) => onFilterChange('source', v)}
       />
       <FilterSelect
-        className="w-[149px]"
+        className="min-w-[149px]"
         value={filters.incidentType}
         options={incidentOptions}
         onChange={(v) => onFilterChange('incidentType', v)}
       />
       <FilterSelect
-        className="w-[130px]"
+        className="min-w-[130px]"
         value={filters.status}
         options={statusFilterOptions}
         onChange={(v) => onFilterChange('status', v)}

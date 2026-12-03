@@ -35,25 +35,25 @@ function ReportsHistoryFilters({ filters, onFilterChange }: ReportsHistoryFilter
         placeholder={searchPlaceholder}
       />
       <FilterSelect
-        className="w-[130px]"
+        className="min-w-[130px]"
         value={filters.source}
         options={sourceFilterOptions}
         onChange={(v) => onFilterChange('source', v)}
       />
       <FilterSelect
-        className="w-[149px]"
+        className="min-w-[149px]"
         value={filters.incidentType}
         options={incidentOptions}
         onChange={(v) => onFilterChange('incidentType', v)}
       />
       <FilterSelect
-        className="w-[130px]"
+        className="min-w-[130px]"
         value={filters.result}
         options={resultFilterOptions}
         onChange={(v) => onFilterChange('result', v)}
       />
       <FilterSelect
-        className="w-[110px]"
+        
         value={filters.dateRange}
         options={dateRangeOptions}
         onChange={(v) => onFilterChange('dateRange', v)}
