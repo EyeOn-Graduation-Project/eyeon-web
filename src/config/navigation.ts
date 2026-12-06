@@ -21,3 +21,9 @@ export const pageHeaders: Record<string, { title: string; subtitle: string }> = 
   '/incoming-reports': { title: 'البلاغات الواردة', subtitle: 'مراجعة وفرز البلاغات الجديدة' },
 '/reports-history': { title: 'سجل البلاغات', subtitle: 'البلاغات التي تمت مراجعتها سابقًا' },
 }
+
+
+export const reportDetailsHeader = {
+  title: 'تفاصيل البلاغ',
+  subtitle: 'مراجعة بيانات الواقعة واتخاذ القرار',
+}

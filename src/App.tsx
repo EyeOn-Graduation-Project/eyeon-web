@@ -5,6 +5,7 @@ import MainLayout from './components/layout/MainLayout'
 import ProtectedRoute from './components/auth/ProtectedRoute'
 import IncomingReportsPage from './pages/IncomingReportsPage'
 import ReportsHistoryPage from './pages/ReportsHistoryPage'
+import ReportDetailsPage from './pages/ReportDetailsPage'
 
 function App() {
   return (
@@ -17,6 +18,7 @@ function App() {
             <Route path="/overview" element={<OverviewPage />} />
             <Route path="/incoming-reports" element={<IncomingReportsPage />} />
             <Route path="/reports-history" element={<ReportsHistoryPage />} />
+            <Route path="/reports/:id" element={<ReportDetailsPage />} />
           </Route>
         </Route>
         <Route path="*" element={<Navigate to="/login" replace />} />
