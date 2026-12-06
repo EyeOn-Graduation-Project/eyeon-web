@@ -1,15 +1,9 @@
+import { formatClock } from '../../utils/formatClock'
+
 type AutoDetectionCardProps = {
   confidence: number
   startedAt: string
   analysisSeconds: number
-}
-
-function formatTimeWithSeconds(iso: string) {
-  return new Date(iso).toLocaleTimeString('en-US', {
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-  })
 }
 
 export default function AutoDetectionCard({ confidence, startedAt, analysisSeconds }: AutoDetectionCardProps) {
@@ -31,7 +25,7 @@ export default function AutoDetectionCard({ confidence, startedAt, analysisSecon
       <div className="flex flex-col gap-2.5 p-6">
         <div className="flex items-center justify-between">
           <span className="text-caption font-medium text-gray">وقت بدء الرصد</span>
-          <span dir="ltr" className="text-caption font-bold text-primary">{formatTimeWithSeconds(startedAt)}</span>
+          <span dir="ltr" className="text-caption font-bold text-primary">{formatClock(startedAt, true)}</span>
         </div>
         <div className="flex items-center justify-between">
           <span className="text-caption font-medium text-gray">مدة التحليل</span>
