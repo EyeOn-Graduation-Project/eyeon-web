@@ -1,4 +1,4 @@
-import {  useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import BackButton from '../components/ui/BackButton'
 import StatusBadge from '../components/ui/StatusBadge'
 import AutoDetectionCard from '../components/report-details/AutoDetectionCard'
@@ -16,10 +16,12 @@ const bannerMessages = {
 export default function ReportDetailsPage() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const { state } = useLocation()
   const { details, status, isDecided, confirm, markFake } = useReportDetails(id)
 
+  const from = (state as { from?: string } | null)?.from
   const isHistory = details?.status === 'confirmed' || details?.status === 'fake'
-  const backPath = isHistory ? '/reports-history' : '/incoming-reports'
+  const backPath = from ?? (isHistory ? '/reports-history' : '/incoming-reports')
   const goBack = () => navigate(backPath)
 
   if (!details || !status) {
@@ -45,7 +47,7 @@ export default function ReportDetailsPage() {
       <div className="flex items-start gap-5">
         <div className="flex min-w-0 flex-1 flex-col gap-5">
           <ReportDetailsCard details={details} />
-          <ReportMediaCard details={details} />
+          <ReportMediaCard key={details.id} details={details} />
         </div>
 
         <div className="flex w-[315px] shrink-0 flex-col gap-5">

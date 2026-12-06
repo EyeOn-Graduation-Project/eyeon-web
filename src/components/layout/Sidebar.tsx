@@ -6,6 +6,10 @@ import { useSidebarData } from "../../hooks/useSidebarData";
 import NavItem from "./NavItem";
 import { logout } from "../../services/authService";
 
+type SidebarProps = {
+  activeFrom?: string | null;
+};
+
 const getInitials = (name: string) =>
   name
     .split(" ")
@@ -13,7 +17,7 @@ const getInitials = (name: string) =>
     .join("")
     .slice(0, 2);
 
-function Sidebar() {
+function Sidebar({ activeFrom = null }: SidebarProps) {
   const navigate = useNavigate();
   const { user, incomingCount } = useSidebarData();
 
@@ -47,6 +51,7 @@ function Sidebar() {
             label={label}
             icon={icon}
             badge={showBadge ? incomingCount : undefined}
+            forceActive={to === activeFrom}
           />
         ))}
       </nav>

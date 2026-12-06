@@ -14,6 +14,7 @@ export function findMockReport(id: string): Report | undefined {
   videoThumbnail: incidentVideo,
   photo: incidentPhoto,
   videoDuration: '00:24',
+  videoUrl: '/sample.mp4',
 }
 
 export function buildMockDetails(report: Report): ReportDetails {

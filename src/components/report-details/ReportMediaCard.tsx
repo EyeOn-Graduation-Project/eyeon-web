@@ -1,30 +1,36 @@
-import type { ReportDetails } from '../../types/reportDetails'
-import { formatClock } from '../../utils/formatClock'
-import VideoPreview from './VideoPreview'
+import type { ReportDetails } from "../../types/reportDetails";
+import { formatClock } from "../../utils/formatClock";
+import VideoPreview from "./VideoPreview";
 
 type ReportMediaCardProps = {
-  details: ReportDetails
-}
+  details: ReportDetails;
+};
 
 export default function ReportMediaCard({ details }: ReportMediaCardProps) {
-  const isCamera = details.source === 'camera'
-  const { media } = details
+  const isCamera = details.source === "camera";
+  const { media } = details;
 
-  const title = isCamera ? 'وسائط الكاميرا' : 'المرفقات'
-  const subtitle = isCamera ? 'لقطة لحظة رصد الواقعة' : 'وسائط مرفقة من المواطن عبر تطبيق درب'
+  const title = isCamera ? "وسائط الكاميرا" : "المرفقات";
+  const subtitle = isCamera
+    ? "لقطة لحظة رصد الواقعة"
+    : "وسائط مرفقة من المواطن عبر تطبيق درب";
   const photoTag = isCamera
-    ? `${details.cameraId ?? ''} · ${formatClock(details.createdAt, true)}`
-    : formatClock(details.createdAt)
+    ? `${details.cameraId ?? ""} · ${formatClock(details.createdAt, true)}`
+    : formatClock(details.createdAt);
 
   return (
     <section className="flex flex-col gap-2.5 rounded-fig-s border border-border-soft bg-white p-4">
       <header className="flex items-start justify-between gap-4">
         <div>
-          <h2 className="text-[18px] font-bold leading-[22px] text-primary">{title}</h2>
-          <p className="text-[14px] font-medium leading-[17px] text-gray">{subtitle}</p>
+          <h2 className="text-[18px] font-bold leading-[22px] text-primary">
+            {title}
+          </h2>
+          <p className="text-[14px] font-medium leading-[17px] text-gray">
+            {subtitle}
+          </p>
         </div>
         {isCamera && details.confidence !== undefined && (
-          <span className="rounded-fig-s bg-secondary-soft px-3 py-2 text-button font-medium text-secondary">
+          <span className="rounded-fig-s bg-secondary-soft px-3 py-2 text-body-s font-medium leading-[17px] text-secondary">
             دقة التحليل {details.confidence}%
           </span>
         )}
@@ -56,5 +62,5 @@ export default function ReportMediaCard({ details }: ReportMediaCardProps) {
         />
       </div>
     </section>
-  )
+  );
 }

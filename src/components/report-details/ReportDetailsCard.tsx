@@ -40,13 +40,13 @@ export default function ReportDetailsCard({ details }: ReportDetailsCardProps) {
             <DetailItem icon={UserIcon} label="اسم المواطن" value={details.reporterName ?? '—'} />
           )}
 
-          <DetailItem icon={LocationIcon} label="الإحداثيات" value={details.coordinates} />
+          <DetailItem icon={LocationIcon} label="الإحداثيات" value={details.coordinates}ltr  />
 
           {details.source === 'camera' ? (
             <DetailItem icon={CameraIcon} label="معرّف الكاميرا" value={details.cameraId ?? '—'} />
           ) : (
             <>
-              <DetailItem icon={PhoneIcon} label="رقم الهاتف" value={details.reporterPhone ?? '—'} />
+              <DetailItem icon={PhoneIcon} label="رقم الهاتف" value={details.reporterPhone ?? '—'} ltr />
               <DetailItem icon={CalendarIcon} label="التاريخ والوقت" value={dateTime} />
             </>
           )}

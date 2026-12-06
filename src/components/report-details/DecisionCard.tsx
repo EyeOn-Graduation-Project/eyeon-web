@@ -30,8 +30,9 @@ export default function DecisionCard({
           onClick={onConfirm}
           className="flex w-full items-center justify-center gap-2.5 rounded-fig-s bg-secondary p-2.5 text-[16px] font-bold leading-[19px] text-white transition-colors duration-200 hover:bg-secondary-hover disabled:cursor-not-allowed disabled:bg-secondary-disabled disabled:hover:bg-secondary-disabled"
         >
+         <CheckIcon className="size-2.5" />
           <span>تأكيد البلاغ</span>
-          <CheckIcon className="size-2.5" />
+          
         </button>
 
         <button
@@ -40,8 +41,9 @@ export default function DecisionCard({
           onClick={onMarkFake}
           className="flex w-full items-center justify-center gap-2.5 rounded-fig-s border border-border-light bg-white p-2.5 text-[16px] font-bold leading-[19px] text-gray transition-colors duration-200 hover:border-secondary hover:bg-secondary-soft hover:text-secondary disabled:cursor-not-allowed disabled:border-border-soft disabled:bg-white disabled:text-gray-light disabled:hover:border-border-soft disabled:hover:bg-white disabled:hover:text-gray-light"
         >
-          <span>بلاغ غير صحيح</span>
           <CloseIcon className="size-2.5" />
+          <span>بلاغ غير صحيح</span>
+          
         </button>
       </div>
     </section>

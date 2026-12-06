@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react'
 import { mockHistoryReports } from '../data/mockHistoryReports'
+import { mockReports } from '../data/mockReports'
+import { getAllOverrides } from '../data/reportOverrides'
 import { defaultDateRange } from '../config/reportFilters'
 import { isInDateRange } from '../utils/dateRange'
-import type { HistoryReportFilters } from '../types/report'
+import type { HistoryReportFilters, Report } from '../types/report'
 
 const PAGE_SIZE = 6
 
@@ -14,15 +16,29 @@ const initialFilters: HistoryReportFilters = {
   dateRange: defaultDateRange,
 }
 
+function getDecidedReports(): Report[] {
+  return getAllOverrides()
+    .filter(([, status]) => status === 'confirmed' || status === 'fake')
+    .flatMap(([id, status]) => {
+      const report = mockReports.find((r) => r.id === id)
+      return report ? [{ ...report, status }] : []
+    })
+}
+
 export function useReportsHistory() {
   const [filters, setFilters] = useState<HistoryReportFilters>(initialFilters)
   const [page, setPage] = useState(1)
   const [now] = useState(() => new Date())
 
+  const allReports = useMemo(
+    () => [...getDecidedReports(), ...mockHistoryReports],
+    [],
+  )
+
   const filtered = useMemo(() => {
     const query = filters.search.trim().toLowerCase()
 
-    return mockHistoryReports.filter((report) => {
+    return allReports.filter((report) => {
       const matchesSearch =
         query === '' ||
         report.id.toLowerCase().includes(query) ||
@@ -35,7 +51,7 @@ export function useReportsHistory() {
 
       return matchesSearch && matchesSource && matchesIncident && matchesResult && matchesDate
     })
-  }, [filters, now])
+  }, [filters, now, allReports])
 
   const total = filtered.length
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
