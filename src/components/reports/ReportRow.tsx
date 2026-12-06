@@ -8,6 +8,7 @@ import {
 import type { Report } from "../../types/report";
 import StatusBadge from "../ui/StatusBadge";
 import { formatReportDate, formatReportTime } from "../../utils/formatDateTime";
+import { useLocation, useNavigate } from "react-router-dom";
 
 type ReportRowProps = {
   report: Report;
@@ -18,6 +19,8 @@ type ReportRowProps = {
 function ReportRow({ report, onView, showDate = false }: ReportRowProps) {
   const source = reportSourcesConfig[report.source];
   const SourceIcon = source.icon;
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
 
   return (
     <div
@@ -50,8 +53,10 @@ function ReportRow({ report, onView, showDate = false }: ReportRowProps) {
       {showDate && (
         <div className="text-caption font-medium leading-[18px] text-gray">
           <p>{formatReportDate(report.createdAt)}</p>
-           <p dir="ltr" className="text-right">{formatReportTime(report.createdAt)}</p>
-       </div>
+          <p dir="ltr" className="text-right">
+            {formatReportTime(report.createdAt)}
+          </p>
+        </div>
       )}
 
       <div>
@@ -62,7 +67,11 @@ function ReportRow({ report, onView, showDate = false }: ReportRowProps) {
         <button
           type="button"
           aria-label={`عرض تفاصيل البلاغ ${report.id}`}
-          onClick={() => onView?.(report.id)}
+          onClick={() =>
+            onView
+              ? onView(report.id)
+              : navigate(`/reports/${report.id}`, { state: { from: pathname } })
+          }
           className="flex size-8 items-center justify-center rounded-[8px] border-[0.6px] border-border-light bg-white text-primary transition-colors hover:border-secondary hover:bg-secondary hover:text-white"
         >
           <EyeIcon className="size-4" />
