@@ -14,7 +14,7 @@ export function useReportDetails(id: string | undefined) {
     if (!report) return null
     const override = getStatusOverride(report.id)
     return buildMockDetails({ ...report, status: override ?? report.status })
-       // eslint-disable-next-line react-hooks/exhaustive-deps
+   
   }, [id])
 
   useEffect(() => {
