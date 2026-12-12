@@ -1,7 +1,7 @@
 export const reportsTableColumns = ['رقم البلاغ', 'نوع الواقعة', 'المصدر', 'الموقع', 'الحالة']
 
 export const reportsTableGrid =
-  'grid grid-cols-[68px_minmax(0,1fr)_142px_132px_136px_56px] items-center gap-4 pr-6'
+  'grid grid-cols-[68px_minmax(122px,182px)_142px_132px_136px_56px] items-center justify-between gap-4 pr-6'
 
 export const incomingReportsColumns = ['رقم البلاغ', 'نوع الواقعة', 'المصدر', 'الموقع', 'التاريخ والوقت', 'الحالة']
 export const incomingReportsGrid =

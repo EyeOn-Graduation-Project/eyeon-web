@@ -12,7 +12,7 @@ function OverviewPage() {
   const latestReports = useLatestReports()
 
   return (
-    <div className="flex max-w-[1062px] flex-col gap-6">
+    <div className="flex max-w-[1400px] flex-col gap-6">
       <section className="grid grid-cols-4 gap-3">
         {stats.map((stat) => {
           const { title, icon, tone } = statCardsConfig[stat.id]
