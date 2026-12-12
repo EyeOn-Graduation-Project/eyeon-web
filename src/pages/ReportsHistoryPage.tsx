@@ -5,7 +5,7 @@ function ReportsHistoryPage() {
   const { reports, total, page, totalPages, filters, updateFilter, setPage } = useReportsHistory()
 
   return (
-    <div className="max-w-[1062px]">
+    <div className="max-w-[1400px]">
       <ReportsHistoryCard
         reports={reports}
         total={total}
