@@ -63,7 +63,7 @@ function ReportRow({ report, onView, showDate = false }: ReportRowProps) {
         <StatusBadge status={report.status} />
       </div>
 
-      <div className="pl-6">
+      <div>
         <button
           type="button"
           aria-label={`عرض تفاصيل البلاغ ${report.id}`}

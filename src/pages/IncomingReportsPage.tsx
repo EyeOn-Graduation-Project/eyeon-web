@@ -5,7 +5,7 @@ function IncomingReportsPage() {
   const { reports, total, page, totalPages, filters, updateFilter, setPage } = useIncomingReports()
 
   return (
-    <div className="max-w-[1062px]">
+    <div className="max-w-[1400px]">
       <IncomingReportsCard
         reports={reports}
         total={total}
