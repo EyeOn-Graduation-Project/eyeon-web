@@ -37,7 +37,6 @@ EyeOn gives the operator one place to receive reports, look at the photo, video,
 
 React and all other dependencies are installed automatically by `pnpm install`.
 
-React and all other dependencies are installed automatically by `pnpm install`.
 
 ## Installation and Running
 
