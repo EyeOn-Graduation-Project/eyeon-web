@@ -18,21 +18,24 @@ EyeOn gives the operator one place to receive reports, look at the photo, video,
 
 | Technology | Version | Used for |
 | --- | --- | --- |
-| React | 19.x | User interface |
-| TypeScript | 6.x | Typed code |
-| Vite | 8.x | Dev server and build |
-| Tailwind CSS | 4.x | Styling |
-| React Router | 7.x | Page navigation |
-| ESLint | 10.x | Code quality checks |
+| React | 19.3 | User interface |
+| TypeScript | 6.0 | Typed code |
+| Vite | 8.3 | Dev server and build |
+| Tailwind CSS | 4.3 | Styling (with `@tailwindcss/vite`) |
+| React Router | 7.18 (`react-router-dom`) | Page navigation |
+| vite-plugin-svgr | 5.2 | Use SVG files as React components |
+| ESLint | 10.14 | Code quality checks |
 | pnpm | latest | Package manager |
 
-The exact versions are in `package.json`.
+
 
 ## Requirements
 
-- [Node.js](https://nodejs.org) LTS (run `node -v` to check; use the version that Vite requires, see `package.json` / Vite docs)
+- [Node.js](https://nodejs.org) 22 or newer (LTS)
 - pnpm: `npm install -g pnpm`
 - Git
+
+React and all other dependencies are installed automatically by `pnpm install`.
 
 React and all other dependencies are installed automatically by `pnpm install`.
 
