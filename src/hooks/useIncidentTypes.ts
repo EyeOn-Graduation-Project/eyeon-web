@@ -1,5 +1,7 @@
-import { mockIncidentTypes } from '../data/mockIncidentTypes'
+import { incidentTypeLabelByApi } from '../config/incidentTypes'
+
+const incidentTypes = Object.values(incidentTypeLabelByApi)
 
 export function useIncidentTypes() {
-  return mockIncidentTypes
+  return incidentTypes
 }
