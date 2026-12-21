@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react'
-import { mockReports } from '../data/mockReports'
-import { getStatusOverride } from '../data/reportOverrides'
-import type { ReportFilters } from '../types/report'
+import { useEffect, useMemo, useState } from 'react'
+import { ApiError } from '../services/apiClient'
+import { getIncomingReports } from '../services/reportsService'
+import type { Report, ReportFilters } from '../types/report'
 
 const PAGE_SIZE = 6
+const SEARCH_DELAY_MS = 400
 
 const initialFilters: ReportFilters = {
   search: '',
@@ -12,43 +13,70 @@ const initialFilters: ReportFilters = {
   incidentType: 'all',
 }
 
+type LoadResult = {
+  key: string
+  reports: Report[]
+  total: number
+  totalPages: number
+  error: string | null
+}
+
 export function useIncomingReports() {
   const [filters, setFilters] = useState<ReportFilters>(initialFilters)
+  const [debouncedSearch, setDebouncedSearch] = useState('')
   const [page, setPage] = useState(1)
+  const [reloadCount, setReloadCount] = useState(0)
+  const [result, setResult] = useState<LoadResult | null>(null)
 
-  const filtered = useMemo(() => {
-    const query = filters.search.trim().toLowerCase()
+  // wait until the user stops typing before asking the server
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(filters.search), SEARCH_DELAY_MS)
+    return () => clearTimeout(timer)
+  }, [filters.search])
 
-    return mockReports
-      .map((report) => ({
-        ...report,
-        status: getStatusOverride(report.id) ?? report.status,
-      }))
-      .filter((report) => {
-        // البلاغ اللي اتحسم بيروح للسجل
-        if (report.status === 'confirmed' || report.status === 'fake') return false
+  const apiFilters = useMemo(
+    () => ({ ...filters, search: debouncedSearch }),
+    [filters, debouncedSearch],
+  )
+  const requestKey = JSON.stringify([apiFilters, page, reloadCount])
 
-        const matchesSearch =
-          query === '' ||
-          report.id.toLowerCase().includes(query) ||
-          report.location.toLowerCase().includes(query)
-        const matchesSource = filters.source === 'all' || report.source === filters.source
-        const matchesStatus = filters.status === 'all' || report.status === filters.status
-        const matchesIncident =
-          filters.incidentType === 'all' || report.incidentType === filters.incidentType
+  useEffect(() => {
+    let ignore = false
 
-        return matchesSearch && matchesSource && matchesStatus && matchesIncident
+    getIncomingReports(apiFilters, page, PAGE_SIZE)
+      .then((data) => {
+        if (!ignore) setResult({ key: requestKey, ...data, error: null })
       })
-  }, [filters])
+      .catch((error: unknown) => {
+        if (ignore) return
+        const message =
+          error instanceof ApiError ? error.message : 'تعذر تحميل البلاغات، حاول مرة أخرى.'
+        setResult({ key: requestKey, reports: [], total: 0, totalPages: 1, error: message })
+      })
 
-  const total = filtered.length
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
-  const reports = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+    return () => {
+      ignore = true
+    }
+  }, [apiFilters, page, requestKey])
+
+ 
+  const current = result !== null && result.key === requestKey ? result : null
 
   const updateFilter = <K extends keyof ReportFilters>(key: K, value: ReportFilters[K]) => {
     setFilters((prev) => ({ ...prev, [key]: value }))
     setPage(1)
   }
 
-  return { reports, total, page, totalPages, filters, updateFilter, setPage }
+  return {
+    reports: current?.reports ?? result?.reports ?? [],
+    total: current?.total ?? result?.total ?? 0,
+    page,
+    totalPages: current?.totalPages ?? result?.totalPages ?? 1,
+    filters,
+    updateFilter,
+    setPage,
+    isLoading: current === null,
+    error: current?.error ?? null,
+    retry: () => setReloadCount((count) => count + 1),
+  }
 }
