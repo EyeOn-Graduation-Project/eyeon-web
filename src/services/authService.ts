@@ -1,24 +1,42 @@
-import type { LoginCredentials, LoginResult } from '../types/auth'
-import { clearToken, getToken, saveToken } from './tokenStorage'
+import type { LoginCredentials } from '../types/auth'
+import { ApiError, apiRequest } from './apiClient'
+import { clearToken, isAuthenticated as hasToken, setToken } from './tokenStorage'
 
 export class AuthError extends Error {}
 
-export async function login(credentials: LoginCredentials): Promise<LoginResult> {
-  await new Promise((resolve) => setTimeout(resolve, 800))
-
-  if (credentials.username === 'admin' && credentials.password === '123456') {
-    const result = { token: 'mock-token' }
-    saveToken(result.token)
-    return result
-  }
-
-  throw new AuthError('اسم المستخدم أو كلمة المرور غير صحيحة')
+interface LoginResponse {
+  accessToken: string
+  refreshToken: string
+  tokenExpiration: string
+  fullName: string
+  userName: string
 }
 
-export function logout() {
+export async function login(credentials: LoginCredentials): Promise<void> {
+  try {
+    const data = await apiRequest<LoginResponse>('/api/Auth/operator_login', {
+      method: 'POST',
+      body: {
+        userName: credentials.username,
+        password: credentials.password,
+      },
+      auth: false,
+    })
+
+    // we keep only the access token; the refresh token is not stored
+    setToken(data.accessToken)
+  } catch (error) {
+    if (error instanceof ApiError) {
+      throw new AuthError(error.message)
+    }
+    throw error
+  }
+}
+
+export function logout(): void {
   clearToken()
 }
 
-export function isAuthenticated() {
-  return getToken() !== null
+export function isAuthenticated(): boolean {
+  return hasToken()
 }
