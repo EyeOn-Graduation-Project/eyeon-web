@@ -1,7 +1,7 @@
 import { incidentTypeApiByLabel, incidentTypeLabelByApi } from '../config/incidentTypes'
 import type { PagedResult } from '../types/api'
 import type { Report, ReportFilters, ReportStatus } from '../types/report'
-import type { ReportDetails } from '../types/reportDetails'
+import type { ReportDetails, ReportMedia } from '../types/reportDetails'
 import { apiRequest } from './apiClient'
 
 interface ApiReportItem {
@@ -11,6 +11,12 @@ interface ApiReportItem {
   locationText: string
   status: string
   createdAt: string
+}
+
+interface ApiMediaItem {
+  mediaType: 'Image' | 'Video'
+  durationSeconds: number | null
+  url: string
 }
 
 interface ApiReportDetails {
@@ -32,7 +38,7 @@ interface ApiReportDetails {
   confidenceScore: number | null
   detectionStartedAt: string | null
   analysisDurationSeconds: number | null
-  media: unknown[]
+  media: ApiMediaItem[]
   reporterName: string | null
   reporterPhone: string | null
 }
@@ -58,6 +64,27 @@ function toUiStatus(status: string): ReportStatus {
   return 'under_review'
 }
 
+// 22 -> "00:22"
+function formatDuration(totalSeconds: number): string {
+  const minutes = Math.floor(totalSeconds / 60)
+  const seconds = Math.round(totalSeconds % 60)
+  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
+}
+
+
+function toMedia(items: ApiMediaItem[] | null | undefined): ReportMedia {
+  const list = items ?? []
+  const image = list.find((item) => item.mediaType === 'Image')
+  const video = list.find((item) => item.mediaType === 'Video')
+
+  return {
+    photo: image?.url,
+    videoUrl: video?.url,
+    videoDuration:
+      video?.durationSeconds != null ? formatDuration(video.durationSeconds) : undefined,
+  }
+}
+
 function toReportDetails(data: ApiReportDetails): ReportDetails {
   return {
     id: data.reportNumber,
@@ -68,8 +95,7 @@ function toReportDetails(data: ApiReportDetails): ReportDetails {
     createdAt: data.createdAt,
     coordinates: `${data.latitude}, ${data.longitude}`,
     description: data.description ?? '',
-   
-    media: {},
+    media: toMedia(data.media),
     priority: data.priority === 'High' ? 'high' : undefined,
     cameraId: data.cameraCode ?? undefined,
     confidence: data.confidenceScore ?? undefined,
@@ -107,6 +133,7 @@ export async function getReportDetails(reportNumber: string): Promise<ReportDeta
   })
   return toReportDetails(data)
 }
+
 
 export async function sendDecision(reportNumber: string, decision: 'Confirmed' | 'Rejected') {
   await apiRequest<unknown>('/api/Report/decision', {
