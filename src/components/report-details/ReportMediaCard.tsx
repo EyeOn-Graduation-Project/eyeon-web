@@ -1,3 +1,4 @@
+import { useProtectedMedia } from "../../hooks/useProtectedMedia";
 import type { ReportDetails } from "../../types/reportDetails";
 import { formatClock } from "../../utils/formatClock";
 import VideoPreview from "./VideoPreview";
@@ -8,7 +9,7 @@ type ReportMediaCardProps = {
 
 export default function ReportMediaCard({ details }: ReportMediaCardProps) {
   const isCamera = details.source === "camera";
-  const { media } = details;
+  const { media, failed } = useProtectedMedia(details.media);
 
   const title = isCamera ? "وسائط الكاميرا" : "المرفقات";
   const subtitle = isCamera
@@ -35,6 +36,12 @@ export default function ReportMediaCard({ details }: ReportMediaCardProps) {
           </span>
         )}
       </header>
+
+      {failed && (
+        <p role="alert" className="text-body-s font-medium text-red-700">
+          تعذر تحميل بعض الوسائط.
+        </p>
+      )}
 
       <div className="flex gap-4">
         {media.photo && (
