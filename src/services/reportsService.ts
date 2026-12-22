@@ -94,7 +94,7 @@ function toReportDetails(data: ApiReportDetails): ReportDetails {
     status: toUiStatus(data.status),
     createdAt: data.createdAt,
     coordinates: `${data.latitude}, ${data.longitude}`,
-    description: data.description ?? '',
+    description: data.description?.trim() || 'لا يوجد وصف لهذا البلاغ',
     media: toMedia(data.media),
     priority: data.priority === 'High' ? 'high' : undefined,
     cameraId: data.cameraCode ?? undefined,

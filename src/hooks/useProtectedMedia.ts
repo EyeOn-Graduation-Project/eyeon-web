@@ -6,7 +6,8 @@ type LoadedMedia = {
   key: string
   photo?: string
   videoUrl?: string
-  failed: boolean
+  photoFailed: boolean
+  videoFailed: boolean
 }
 
 export function useProtectedMedia(media: ReportMedia) {
@@ -28,7 +29,7 @@ export function useProtectedMedia(media: ReportMedia) {
         objectUrls.push(objectUrl)
         return objectUrl
       } catch {
-        return null 
+        return null // null means "failed to load"
       }
     }
 
@@ -41,7 +42,8 @@ export function useProtectedMedia(media: ReportMedia) {
         key,
         photo: photoBlob ?? undefined,
         videoUrl: videoBlob ?? undefined,
-        failed: photoBlob === null || videoBlob === null,
+        photoFailed: photoBlob === null,
+        videoFailed: videoBlob === null,
       })
     })
 
@@ -52,9 +54,12 @@ export function useProtectedMedia(media: ReportMedia) {
   }, [photo, videoUrl, key])
 
   const current = loaded !== null && loaded.key === key ? loaded : null
+  const hasMedia = Boolean(photo || videoUrl)
 
   return {
     media: { ...media, photo: current?.photo, videoUrl: current?.videoUrl },
-    failed: current?.failed ?? false,
+    isLoading: hasMedia && current === null,
+    photoFailed: current?.photoFailed ?? false,
+    videoFailed: current?.videoFailed ?? false,
   }
 }
