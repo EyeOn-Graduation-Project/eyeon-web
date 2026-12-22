@@ -17,18 +17,50 @@ export default function ReportDetailsPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { state } = useLocation()
-  const { details, status, isDecided, confirm, markFake } = useReportDetails(id)
+  const {
+    details,
+    status,
+    isDecided,
+    isLoading,
+    error,
+    retry,
+    isSubmitting,
+    decisionError,
+    confirm,
+    markFake,
+  } = useReportDetails(id)
 
   const from = (state as { from?: string } | null)?.from
   const isHistory = details?.status === 'confirmed' || details?.status === 'fake'
   const backPath = from ?? (isHistory ? '/reports-history' : '/incoming-reports')
   const goBack = () => navigate(backPath)
 
-  if (!details || !status) {
+  if (isLoading || error || !details || !status) {
     return (
       <div className="flex max-w-[1062px] flex-col gap-5">
-        <BackButton label="العودة إلى البلاغات" onClick={() => navigate('/incoming-reports')} />
-        <p className="text-button font-medium text-gray">البلاغ غير موجود.</p>
+        <BackButton label="العودة إلى البلاغات" onClick={goBack} />
+
+        {isLoading && (
+          <p role="status" className="text-button font-medium text-gray">
+            جاري تحميل تفاصيل البلاغ...
+          </p>
+        )}
+
+        {error && (
+          <div
+            role="alert"
+            className="flex items-center justify-between gap-4 rounded-fig-s border border-red-200 bg-red-50 p-4 text-body-s text-red-700"
+          >
+            <span>{error}</span>
+            <button type="button" onClick={retry} className="text-button underline">
+              إعادة المحاولة
+            </button>
+          </div>
+        )}
+
+        {!isLoading && !error && (
+          <p className="text-button font-medium text-gray">البلاغ غير موجود.</p>
+        )}
       </div>
     )
   }
@@ -44,6 +76,15 @@ export default function ReportDetailsPage() {
         <SuccessBanner message={bannerMessages[status]} />
       )}
 
+      {decisionError && (
+        <div
+          role="alert"
+          className="rounded-fig-s border border-red-200 bg-red-50 p-4 text-body-s text-red-700"
+        >
+          {decisionError}
+        </div>
+      )}
+
       <div className="flex items-start gap-5">
         <div className="flex min-w-0 flex-1 flex-col gap-5">
           <ReportDetailsCard details={details} />
@@ -51,7 +92,11 @@ export default function ReportDetailsPage() {
         </div>
 
         <div className="flex w-[315px] shrink-0 flex-col gap-5">
-          <DecisionCard disabled={isDecided} onConfirm={confirm} onMarkFake={markFake} />
+          <DecisionCard
+            disabled={isDecided || isSubmitting}
+            onConfirm={confirm}
+            onMarkFake={markFake}
+          />
           {details.source === 'camera' && (
             <AutoDetectionCard
               confidence={details.confidence ?? 0}
