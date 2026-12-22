@@ -5,12 +5,14 @@ type VideoPreviewProps = {
   src?: string;
   thumbnail?: string;
   duration?: string;
+  emptyText?: string;
 };
 
 export default function VideoPreview({
   src,
   thumbnail,
   duration,
+  emptyText = "لا يوجد فيديو لهذا البلاغ",
 }: VideoPreviewProps) {
   const [isPlaying, setIsPlaying] = useState(false);
 
@@ -40,7 +42,7 @@ export default function VideoPreview({
         />
       ) : (
         <p className="flex size-full items-center justify-center text-caption font-medium text-gray">
-          لا يوجد فيديو لهذا البلاغ
+          {emptyText}
         </p>
       )}
 
@@ -56,11 +58,11 @@ export default function VideoPreview({
             <PlayIcon className="size-8" />
           </button>
           {duration && (
-  <span className="absolute inset-x-0 bottom-4 flex items-center justify-center gap-1 text-caption font-medium leading-none text-white">
-    <span>معاينة الفيديو</span>
-    <span dir="ltr">{duration}</span>
-  </span>
-)}
+            <span className="absolute inset-x-0 bottom-4 flex items-center justify-center gap-1 text-caption font-medium leading-none text-white">
+              <span>معاينة الفيديو</span>
+              <span dir="ltr">{duration}</span>
+            </span>
+          )}
         </>
       )}
     </div>

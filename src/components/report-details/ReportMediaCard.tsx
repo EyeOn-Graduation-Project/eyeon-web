@@ -9,7 +9,9 @@ type ReportMediaCardProps = {
 
 export default function ReportMediaCard({ details }: ReportMediaCardProps) {
   const isCamera = details.source === "camera";
-  const { media, failed } = useProtectedMedia(details.media);
+  const { media, isLoading, photoFailed, videoFailed } = useProtectedMedia(
+    details.media,
+  );
 
   const title = isCamera ? "وسائط الكاميرا" : "المرفقات";
   const subtitle = isCamera
@@ -18,6 +20,22 @@ export default function ReportMediaCard({ details }: ReportMediaCardProps) {
   const photoTag = isCamera
     ? `${details.cameraId ?? ""} · ${formatClock(details.createdAt, true)}`
     : formatClock(details.createdAt);
+
+  const hasPhoto = details.media.photo !== undefined;
+  const hasVideo = details.media.videoUrl !== undefined;
+  const hasNoMedia = !hasPhoto && !hasVideo;
+
+  const failedText =
+    photoFailed && videoFailed
+      ? "الصورة والفيديو"
+      : photoFailed
+        ? "الصورة"
+        : "الفيديو";
+  const videoEmptyText = isLoading
+    ? "جاري تحميل الفيديو..."
+    : videoFailed
+      ? "تعذر تحميل الفيديو"
+      : undefined;
 
   return (
     <section className="flex flex-col gap-2.5 rounded-fig-s border border-border-soft bg-white p-4">
@@ -37,37 +55,53 @@ export default function ReportMediaCard({ details }: ReportMediaCardProps) {
         )}
       </header>
 
-      {failed && (
+      {(photoFailed || videoFailed) && (
         <p role="alert" className="text-body-s font-medium text-red-700">
-          تعذر تحميل بعض الوسائط.
+          تعذر تحميل {failedText}.
         </p>
       )}
 
-      <div className="flex gap-4">
-        {media.photo && (
-          <div className="relative h-[250px] w-[410px] shrink-0 overflow-hidden rounded-fig-s">
-            <img src={media.photo} alt="" className="size-full object-cover" />
-            <div className="absolute inset-0 bg-black/[0.44]" />
-            <span
-              dir="ltr"
-              className="absolute left-3 top-3 rounded bg-black/40 px-2 py-1 text-[9px] font-medium leading-none text-white"
+      {hasNoMedia ? (
+        <p className="flex h-[120px] items-center justify-center rounded-fig-s bg-prime-light text-caption font-medium text-gray">
+          لا توجد وسائط مرفقة لهذا البلاغ
+        </p>
+      ) : (
+        <div className="flex gap-4">
+          {isLoading && hasPhoto && (
+            <p
+              role="status"
+              className="flex h-[250px] w-[410px] shrink-0 items-center justify-center rounded-fig-s bg-prime-light text-caption font-medium text-gray"
             >
-              {photoTag}
-            </span>
-            {isCamera && (
-              <span className="absolute bottom-3 right-3 text-caption font-medium leading-none text-white">
-                اللقطة المسجلة عند إنشاء التنبيه
-              </span>
-            )}
-          </div>
-        )}
+              جاري تحميل الصورة...
+            </p>
+          )}
 
-        <VideoPreview
-          src={media.videoUrl}
-          thumbnail={media.videoThumbnail}
-          duration={media.videoDuration}
-        />
-      </div>
+          {media.photo && (
+            <div className="relative h-[250px] w-[410px] shrink-0 overflow-hidden rounded-fig-s">
+              <img src={media.photo} alt="" className="size-full object-cover" />
+              <div className="absolute inset-0 bg-black/[0.44]" />
+              <span
+                dir="ltr"
+                className="absolute left-3 top-3 rounded bg-black/40 px-2 py-1 text-[9px] font-medium leading-none text-white"
+              >
+                {photoTag}
+              </span>
+              {isCamera && (
+                <span className="absolute bottom-3 right-3 text-caption font-medium leading-none text-white">
+                  اللقطة المسجلة عند إنشاء التنبيه
+                </span>
+              )}
+            </div>
+          )}
+
+          <VideoPreview
+            src={media.videoUrl}
+            thumbnail={media.videoThumbnail}
+            duration={media.videoDuration}
+            emptyText={videoEmptyText}
+          />
+        </div>
+      )}
     </section>
   );
 }
