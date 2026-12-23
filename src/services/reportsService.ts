@@ -1,7 +1,8 @@
 import { incidentTypeApiByLabel, incidentTypeLabelByApi } from '../config/incidentTypes'
 import type { PagedResult } from '../types/api'
-import type { Report, ReportFilters, ReportStatus } from '../types/report'
+import type { HistoryReportFilters, Report, ReportFilters, ReportStatus } from '../types/report'
 import type { ReportDetails, ReportMedia } from '../types/reportDetails'
+import { getCairoDateRange } from '../utils/cairoDates'
 import { apiRequest } from './apiClient'
 
 interface ApiReportItem {
@@ -11,6 +12,13 @@ interface ApiReportItem {
   locationText: string
   status: string
   createdAt: string
+}
+
+// archived items have the same fields plus the review info
+interface ApiArchivedItem extends ApiReportItem {
+  occurredAt: string
+  reviewedAt: string | null
+  reviewerName: string | null
 }
 
 interface ApiMediaItem {
@@ -45,6 +53,7 @@ interface ApiReportDetails {
 
 const sourceToApi: Record<string, string> = { camera: 'Camera', citizen: 'Citizen' }
 const statusToApi: Record<string, string> = { new: 'New', under_review: 'UnderReview' }
+const resultToApi: Record<string, string> = { confirmed: 'Confirmed', fake: 'Rejected' }
 
 function toReport(item: ApiReportItem): Report {
   return {
@@ -54,6 +63,13 @@ function toReport(item: ApiReportItem): Report {
     location: item.locationText,
     status: item.status === 'UnderReview' ? 'under_review' : 'new',
     createdAt: item.createdAt,
+  }
+}
+
+function toHistoryReport(item: ApiArchivedItem): Report {
+  return {
+    ...toReport(item),
+    status: item.status === 'Confirmed' ? 'confirmed' : 'fake',
   }
 }
 
@@ -126,7 +142,35 @@ export async function getIncomingReports(filters: ReportFilters, page: number, p
   }
 }
 
-// WARNING: opening a New report moves it to UnderReview on the server
+export async function getArchivedReports(
+  filters: HistoryReportFilters,
+  page: number,
+  pageSize: number,
+) {
+  const { from, to } = getCairoDateRange(filters.dateRange)
+
+  const data = await apiRequest<PagedResult<ApiArchivedItem>>('/api/Report/get_archived', {
+    query: {
+      page,
+      pageSize,
+      search: filters.search.trim().slice(0, 100),
+      source: filters.source === 'all' ? undefined : sourceToApi[filters.source],
+      incidentType:
+        filters.incidentType === 'all' ? undefined : incidentTypeApiByLabel[filters.incidentType],
+      status: filters.result === 'all' ? undefined : resultToApi[filters.result],
+      from,
+      to,
+    },
+  })
+
+  return {
+    reports: data.items.map(toHistoryReport),
+    total: data.totalCount,
+    totalPages: Math.max(1, data.totalPages),
+  }
+}
+
+
 export async function getReportDetails(reportNumber: string): Promise<ReportDetails> {
   const data = await apiRequest<ApiReportDetails>('/api/Report/get_details', {
     query: { reportNumber },
@@ -134,7 +178,7 @@ export async function getReportDetails(reportNumber: string): Promise<ReportDeta
   return toReportDetails(data)
 }
 
-
+// WARNING: a decision is final, there is no undo
 export async function sendDecision(reportNumber: string, decision: 'Confirmed' | 'Rejected') {
   await apiRequest<unknown>('/api/Report/decision', {
     method: 'POST',
