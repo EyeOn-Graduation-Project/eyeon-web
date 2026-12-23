@@ -185,3 +185,12 @@ export async function sendDecision(reportNumber: string, decision: 'Confirmed' |
     body: { reportNumber, decision },
   })
 }
+
+// reports the operator has not opened yet (status New).
+// Opening a report moves it to UnderReview, so this number goes down by itself.
+export async function getNewReportsCount(): Promise<number> {
+  const data = await apiRequest<PagedResult<ApiReportItem>>('/api/Report/get_incoming', {
+    query: { page: 1, pageSize: 1, status: 'New' },
+  })
+  return data.totalCount
+}
