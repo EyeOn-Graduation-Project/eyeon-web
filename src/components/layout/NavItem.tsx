@@ -3,16 +3,15 @@ import type { NavItemConfig } from '../../config/navigation'
 
 type NavItemProps = Omit<NavItemConfig, 'showBadge'> & {
   badge?: number
-  forceActive?: boolean
 }
 
-function NavItem({ to, label, icon: Icon, badge, forceActive = false }: NavItemProps) {
+function NavItem({ to, label, icon: Icon, badge }: NavItemProps) {
   return (
     <NavLink
       to={to}
       className={({ isActive }) =>
         `flex h-12 items-center gap-2.5 rounded-fig-s p-3 text-button font-bold transition-colors duration-200 ${
-          isActive || forceActive
+          isActive
             ? 'bg-secondary text-white'
             : 'text-gray-light hover:bg-white/6 hover:text-white'
         }`
