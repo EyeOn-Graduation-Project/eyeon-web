@@ -17,8 +17,9 @@ function App() {
           <Route element={<MainLayout />}>
             <Route path="/overview" element={<OverviewPage />} />
             <Route path="/incoming-reports" element={<IncomingReportsPage />} />
+            <Route path="/incoming-reports/:id" element={<ReportDetailsPage />} />
             <Route path="/reports-history" element={<ReportsHistoryPage />} />
-            <Route path="/reports/:id" element={<ReportDetailsPage />} />
+            <Route path="/reports-history/:id" element={<ReportDetailsPage />} />
           </Route>
         </Route>
         <Route path="*" element={<Navigate to="/login" replace />} />

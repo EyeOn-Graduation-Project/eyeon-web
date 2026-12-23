@@ -70,7 +70,10 @@ function ReportRow({ report, onView, showDate = false }: ReportRowProps) {
           onClick={() =>
             onView
               ? onView(report.id)
-              : navigate(`/reports/${report.id}`, { state: { from: pathname + search  } })
+              : navigate(
+                  `${report.status === "confirmed" || report.status === "fake" ? "/reports-history" : "/incoming-reports"}/${report.id}`,
+                  { state: { from: pathname + search } },
+                )
           }
           className="flex size-8 items-center justify-center rounded-[8px] border-[0.6px] border-border-light bg-white text-primary transition-colors hover:border-secondary hover:bg-secondary hover:text-white"
         >
