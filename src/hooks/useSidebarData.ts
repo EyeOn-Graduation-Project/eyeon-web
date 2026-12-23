@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { getNewReportsCount } from '../services/reportsService'
-import { mockCurrentUser } from '../data/mockUser'
+import { getUserName } from '../services/userStorage'
+import type { CurrentUser } from '../types/user'
+
+
+const OPERATOR_ROLE = 'مشغل غرفة المتابعة'
+const DEFAULT_NAME = 'المشغل'
 
 export function useSidebarData() {
   const { pathname } = useLocation()
@@ -24,8 +29,10 @@ export function useSidebarData() {
     }
   }, [pathname])
 
-  return {
-    user: mockCurrentUser,
-    incomingCount,
+  const user: CurrentUser = {
+    name: getUserName() ?? DEFAULT_NAME,
+    role: OPERATOR_ROLE,
   }
+
+  return { user, incomingCount }
 }
