@@ -1,69 +1,124 @@
-import { useMemo, useState } from 'react'
-import { mockHistoryReports } from '../data/mockHistoryReports'
-import { mockReports } from '../data/mockReports'
-import { getAllOverrides } from '../data/reportOverrides'
+import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { defaultDateRange } from '../config/reportFilters'
-import { isInDateRange } from '../utils/dateRange'
+import { ApiError } from '../services/apiClient'
+import { getArchivedReports } from '../services/reportsService'
 import type { HistoryReportFilters, Report } from '../types/report'
 
 const PAGE_SIZE = 6
+const SEARCH_DELAY_MS = 400
 
-const initialFilters: HistoryReportFilters = {
-  search: '',
-  source: 'all',
-  incidentType: 'all',
-  result: 'all',
-  dateRange: defaultDateRange,
+type LoadResult = {
+  key: string
+  reports: Report[]
+  total: number
+  totalPages: number
+  error: string | null
 }
 
-function getDecidedReports(): Report[] {
-  return getAllOverrides()
-    .filter(([, status]) => status === 'confirmed' || status === 'fake')
-    .flatMap(([id, status]) => {
-      const report = mockReports.find((r) => r.id === id)
-      return report ? [{ ...report, status }] : []
-    })
+// copies the current params and sets/removes the given ones.
+// an empty value, or 'all', means "no filter", so the key is removed from the url.
+function withParams(prev: URLSearchParams, changes: Record<string, string | undefined>) {
+  const next = new URLSearchParams(prev)
+  for (const [key, value] of Object.entries(changes)) {
+    if (!value || value === 'all') next.delete(key)
+    else next.set(key, value)
+  }
+  return next
 }
 
 export function useReportsHistory() {
-  const [filters, setFilters] = useState<HistoryReportFilters>(initialFilters)
-  const [page, setPage] = useState(1)
-  const [now] = useState(() => new Date())
+  const [searchParams, setSearchParams] = useSearchParams()
+  const [reloadCount, setReloadCount] = useState(0)
+  const [result, setResult] = useState<LoadResult | null>(null)
 
-  const allReports = useMemo(
-    () => [...getDecidedReports(), ...mockHistoryReports],
-    [],
+  // the filters live in the url
+  const urlSearch = searchParams.get('search') ?? ''
+  const source = (searchParams.get('source') ?? 'all') as HistoryReportFilters['source']
+  const incidentType = searchParams.get('incidentType') ?? 'all'
+  const resultFilter = (searchParams.get('result') ?? 'all') as HistoryReportFilters['result']
+  const dateRange = (searchParams.get('dateRange') ??
+    defaultDateRange) as HistoryReportFilters['dateRange']
+  const page = Math.max(1, Number(searchParams.get('page')) || 1)
+
+  // the text box has its own state so typing feels instant
+  const [searchInput, setSearchInput] = useState(urlSearch)
+
+  // wait until the user stops typing, then write the search to the url
+  useEffect(() => {
+    if (searchInput === urlSearch) return
+    const timer = setTimeout(() => {
+      setSearchParams((prev) => withParams(prev, { search: searchInput, page: undefined }), {
+        replace: true,
+      })
+    }, SEARCH_DELAY_MS)
+    return () => clearTimeout(timer)
+  }, [searchInput, urlSearch, setSearchParams])
+
+  const apiFilters = useMemo<HistoryReportFilters>(
+    () => ({ search: urlSearch, source, incidentType, result: resultFilter, dateRange }),
+    [urlSearch, source, incidentType, resultFilter, dateRange],
   )
+  const requestKey = JSON.stringify([apiFilters, page, reloadCount])
 
-  const filtered = useMemo(() => {
-    const query = filters.search.trim().toLowerCase()
+  useEffect(() => {
+    let ignore = false
 
-    return allReports.filter((report) => {
-      const matchesSearch =
-        query === '' ||
-        report.id.toLowerCase().includes(query) ||
-        report.location.toLowerCase().includes(query)
-      const matchesSource = filters.source === 'all' || report.source === filters.source
-      const matchesIncident =
-        filters.incidentType === 'all' || report.incidentType === filters.incidentType
-      const matchesResult = filters.result === 'all' || report.status === filters.result
-      const matchesDate = isInDateRange(report.createdAt, filters.dateRange, now)
+    getArchivedReports(apiFilters, page, PAGE_SIZE)
+      .then((data) => {
+        if (!ignore) setResult({ key: requestKey, ...data, error: null })
+      })
+      .catch((error: unknown) => {
+        if (ignore) return
+        const message =
+          error instanceof ApiError ? error.message : 'تعذر تحميل السجل، حاول مرة أخرى.'
+        setResult({ key: requestKey, reports: [], total: 0, totalPages: 1, error: message })
+      })
 
-      return matchesSearch && matchesSource && matchesIncident && matchesResult && matchesDate
-    })
-  }, [filters, now, allReports])
+    return () => {
+      ignore = true
+    }
+  }, [apiFilters, page, requestKey])
 
-  const total = filtered.length
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
-  const reports = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+  const current = result !== null && result.key === requestKey ? result : null
 
   const updateFilter = <K extends keyof HistoryReportFilters>(
     key: K,
     value: HistoryReportFilters[K],
   ) => {
-    setFilters((prev) => ({ ...prev, [key]: value }))
-    setPage(1)
+    if (key === 'search') {
+      setSearchInput(value as string)
+      return
+    }
+    // a new filter always goes back to page 1
+    setSearchParams((prev) => withParams(prev, { [key]: String(value), page: undefined }), {
+      replace: true,
+    })
   }
 
-  return { reports, total, page, totalPages, filters, updateFilter, setPage }
+  const setPage = (nextPage: number) => {
+    setSearchParams(
+      (prev) => withParams(prev, { page: nextPage > 1 ? String(nextPage) : undefined }),
+      { replace: true },
+    )
+  }
+
+  return {
+    reports: current?.reports ?? result?.reports ?? [],
+    total: current?.total ?? result?.total ?? 0,
+    page,
+    totalPages: current?.totalPages ?? result?.totalPages ?? 1,
+    filters: {
+      search: searchInput,
+      source,
+      incidentType,
+      result: resultFilter,
+      dateRange,
+    } as HistoryReportFilters,
+    updateFilter,
+    setPage,
+    isLoading: current === null,
+    error: current?.error ?? null,
+    retry: () => setReloadCount((count) => count + 1),
+  }
 }
